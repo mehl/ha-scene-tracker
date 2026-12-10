@@ -15,6 +15,7 @@ from homeassistant.helpers.event import async_call_later, async_track_state_chan
 
 from .const import (
     CONF_SCENES,
+    CONF_TURN_ON_SCENE,
     CONF_WRAP_AROUND,
     DEFAULT_DEBOUNCE_SECONDS,
     DEFAULT_WRAP_AROUND,
@@ -65,6 +66,7 @@ class SceneToggleCoordinator:
         # Configuration
         config = {**config_entry.data, **config_entry.options}
         self.scenes: list[str] = list(config.get(CONF_SCENES, []))
+        self.turn_on_scene: str = config.get(CONF_TURN_ON_SCENE, "")
         self.wrap_around: bool = config.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
 
         # Scene data: scene_id -> {light_id -> LightTarget}
@@ -490,6 +492,16 @@ class SceneToggleCoordinator:
 
     async def async_next_scene(self) -> None:
         """Activate the next scene in the list."""
+        if (
+            self.turn_on_scene in self.scenes
+            and self._tracked_lights
+            and all(
+                self.hass.states.is_state(entity_id, STATE_OFF)
+                for entity_id in self._tracked_lights
+            )
+        ):
+            await self._activate_scene(self.turn_on_scene)
+            return
         await self._change_scene(1)
 
     async def async_previous_scene(self) -> None:
@@ -525,6 +537,10 @@ class SceneToggleCoordinator:
                 return
 
         target_scene = self.scenes[new_index]
+        await self._activate_scene(target_scene)
+
+    async def _activate_scene(self, target_scene: str) -> None:
+        """Activate a scene."""
         LOGGER.info("Activating scene: %s", target_scene)
 
         await self.hass.services.async_call(

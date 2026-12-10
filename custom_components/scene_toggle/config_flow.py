@@ -24,6 +24,7 @@ from homeassistant.helpers.selector import (
 from .const import (
     CONF_NAME,
     CONF_SCENES,
+    CONF_TURN_ON_SCENE,
     CONF_WRAP_AROUND,
     DEFAULT_WRAP_AROUND,
     DOMAIN,
@@ -81,6 +82,8 @@ class SceneToggleConfigFlow(ConfigFlow, domain=DOMAIN):
             name = user_input.get(CONF_NAME, "").strip()
             if not scenes:
                 errors["base"] = "min_scenes"
+            elif user_input.get(CONF_TURN_ON_SCENE) and user_input[CONF_TURN_ON_SCENE] not in scenes:
+                errors[CONF_TURN_ON_SCENE] = "turn_on_scene_not_in_rotation"
             elif not name:
                 errors[CONF_NAME] = "name_required"
             elif not re.match(r"^[a-z0-9_]+$", name):
@@ -91,6 +94,7 @@ class SceneToggleConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={
                         CONF_NAME: name,
                         CONF_SCENES: scenes,
+                        CONF_TURN_ON_SCENE: user_input.get(CONF_TURN_ON_SCENE, ""),
                         CONF_WRAP_AROUND: user_input.get(
                             CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND
                         ),
@@ -108,6 +112,12 @@ class SceneToggleConfigFlow(ConfigFlow, domain=DOMAIN):
                         SelectSelectorConfig(
                             options=available_scenes,
                             multiple=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(CONF_TURN_ON_SCENE, default=""): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[SelectOptionDict(value="", label="—"), *available_scenes],
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     ),
@@ -144,11 +154,14 @@ class SceneToggleOptionsFlow(OptionsFlow):
             scenes = user_input.get(CONF_SCENES, [])
             if not scenes:
                 errors["base"] = "min_scenes"
+            elif user_input.get(CONF_TURN_ON_SCENE) and user_input[CONF_TURN_ON_SCENE] not in scenes:
+                errors[CONF_TURN_ON_SCENE] = "turn_on_scene_not_in_rotation"
             else:
                 return self.async_create_entry(
                     title="",
                     data={
                         CONF_SCENES: scenes,
+                        CONF_TURN_ON_SCENE: user_input.get(CONF_TURN_ON_SCENE, ""),
                         CONF_WRAP_AROUND: user_input.get(
                             CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND
                         ),
@@ -159,6 +172,7 @@ class SceneToggleOptionsFlow(OptionsFlow):
         config = {**self.config_entry.data, **self.config_entry.options}
         current_scenes = config.get(CONF_SCENES, [])
         current_wrap = config.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
+        current_turn_on = config.get(CONF_TURN_ON_SCENE, "")
 
         return self.async_show_form(
             step_id="init",
@@ -168,6 +182,12 @@ class SceneToggleOptionsFlow(OptionsFlow):
                         SelectSelectorConfig(
                             options=available_scenes,
                             multiple=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    ),
+                    vol.Optional(CONF_TURN_ON_SCENE, default=current_turn_on): SelectSelector(
+                        SelectSelectorConfig(
+                            options=[SelectOptionDict(value="", label="—"), *available_scenes],
                             mode=SelectSelectorMode.DROPDOWN,
                         )
                     ),
