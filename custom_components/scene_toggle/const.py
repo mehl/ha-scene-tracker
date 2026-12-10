@@ -16,6 +16,7 @@ PLATFORMS: Final = [Platform.SENSOR, Platform.BUTTON]
 # Config keys
 CONF_NAME: Final = "name"
 CONF_SCENES: Final = "scenes"
+CONF_TURN_ON_SCENE: Final = "turn_on_scene"
 CONF_WRAP_AROUND: Final = "wrap_around"
 
 # Defaults
