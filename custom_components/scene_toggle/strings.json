@@ -7,12 +7,14 @@
         "data": {
           "name": "Name",
           "scenes": "Scenes (in order)",
-          "wrap_around": "Wrap around"
+          "wrap_around": "Wrap around",
+          "turn_on_scene": "Turn-on scene"
         },
         "data_description": {
           "name": "A short name for this scene group (e.g., \"living_room\" or \"office\"). Only lowercase letters, numbers, and underscores are allowed. This will create the following entities: sensor.scene_toggle_[name]_current_scene, button.scene_toggle_[name]_next_scene, button.scene_toggle_[name]_previous_scene.",
           "scenes": "Select scenes in the order you want to cycle through them.",
-          "wrap_around": "When enabled, pressing Next on the last scene jumps to the first scene, and pressing Previous on the first scene jumps to the last. When disabled, the buttons do nothing at the ends of the list."
+          "wrap_around": "When enabled, pressing Next on the last scene jumps to the first scene, and pressing Previous on the first scene jumps to the last. When disabled, the buttons do nothing at the ends of the list.",
+          "turn_on_scene": "Optional scene to activate when Next is pressed and all tracked lights and switches are off. Must be part of the rotation."
         }
       }
     },
@@ -20,7 +22,8 @@
       "no_scenes": "No scenes available. Create at least one scene first.",
       "min_scenes": "Select at least one scene.",
       "name_required": "Please enter a name for this scene group.",
-      "name_invalid": "Name can only contain lowercase letters, numbers, and underscores."
+      "name_invalid": "Name can only contain lowercase letters, numbers, and underscores.",
+      "turn_on_scene_not_in_rotation": "Select a turn-on scene that is part of the rotation."
     },
     "abort": {
       "already_configured": "This scene set is already configured."
@@ -32,12 +35,18 @@
         "title": "Scene Toggle Options",
         "data": {
           "scenes": "Scenes (in order)",
-          "wrap_around": "Wrap around"
+          "wrap_around": "Wrap around",
+          "turn_on_scene": "Turn-on scene"
         },
         "data_description": {
-          "wrap_around": "When enabled, pressing Next on the last scene jumps to the first scene, and pressing Previous on the first scene jumps to the last. When disabled, the buttons do nothing at the ends of the list."
+          "wrap_around": "When enabled, pressing Next on the last scene jumps to the first scene, and pressing Previous on the first scene jumps to the last. When disabled, the buttons do nothing at the ends of the list.",
+          "turn_on_scene": "Optional scene to activate when Next is pressed and all tracked lights and switches are off. Must be part of the rotation."
         }
       }
+    },
+    "error": {
+      "turn_on_scene_not_in_rotation": "Select a turn-on scene that is part of the rotation.",
+      "min_scenes": "Select at least one scene."
     }
   },
   "entity": {
