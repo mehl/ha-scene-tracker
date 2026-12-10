@@ -1,0 +1,77 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Szenenwechsel einrichten",
+        "description": "Konfiguriere eine Szenengruppe. Aus dem angegebenen Namen werden drei Entitäten erstellt: ein Sensor für die aktuelle Szene und zwei Tasten zum Wechseln zur nächsten bzw. vorherigen Szene.",
+        "data": {
+          "name": "Name",
+          "scenes": "Szenen (in Reihenfolge)",
+          "wrap_around": "Zyklischer Wechsel",
+          "turn_on_scene": "Einschaltszene"
+        },
+        "data_description": {
+          "name": "Ein kurzer Name für diese Szenengruppe (z. B. „wohnzimmer“ oder „buero“). Nur Kleinbuchstaben, Zahlen und Unterstriche sind erlaubt. Folgende Entitäten werden erstellt: sensor.scene_toggle_[name]_current_scene, button.scene_toggle_[name]_next_scene, button.scene_toggle_[name]_previous_scene.",
+          "scenes": "Wähle die Szenen in der Reihenfolge aus, in der sie durchlaufen werden sollen.",
+          "wrap_around": "Wenn aktiviert, folgt auf die letzte Szene wieder die erste und auf die erste rückwärts die letzte. Andernfalls bewirken die Tasten an den jeweiligen Listenenden nichts.",
+          "turn_on_scene": "Optionale Szene, die beim Wechsel zur nächsten Szene aktiviert wird, wenn alle überwachten Lampen und Schalter ausgeschaltet sind. Sie muss Teil der Szenenrotation sein."
+        }
+      }
+    },
+    "error": {
+      "no_scenes": "Keine Szenen verfügbar. Erstelle zuerst mindestens eine Szene.",
+      "min_scenes": "Wähle mindestens eine Szene aus.",
+      "name_required": "Gib einen Namen für diese Szenengruppe ein.",
+      "name_invalid": "Der Name darf nur Kleinbuchstaben, Zahlen und Unterstriche enthalten.",
+      "turn_on_scene_not_in_rotation": "Wähle eine Einschaltszene, die Teil der Szenenrotation ist."
+    },
+    "abort": {
+      "already_configured": "Diese Szenengruppe ist bereits konfiguriert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Szenenwechsel konfigurieren",
+        "data": {
+          "scenes": "Szenen (in Reihenfolge)",
+          "wrap_around": "Zyklischer Wechsel",
+          "turn_on_scene": "Einschaltszene"
+        },
+        "data_description": {
+          "wrap_around": "Wenn aktiviert, folgt auf die letzte Szene wieder die erste und auf die erste rückwärts die letzte. Andernfalls bewirken die Tasten an den jeweiligen Listenenden nichts.",
+          "turn_on_scene": "Optionale Szene, die beim Wechsel zur nächsten Szene aktiviert wird, wenn alle überwachten Lampen und Schalter ausgeschaltet sind. Sie muss Teil der Szenenrotation sein."
+        }
+      }
+    },
+    "error": {
+      "turn_on_scene_not_in_rotation": "Wähle eine Einschaltszene, die Teil der Szenenrotation ist.",
+      "min_scenes": "Wähle mindestens eine Szene aus."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "current_scene": {
+        "name": "Aktuelle Szene"
+      }
+    },
+    "button": {
+      "next_scene": {
+        "name": "Nächste Szene"
+      },
+      "previous_scene": {
+        "name": "Vorherige Szene"
+      }
+    }
+  },
+  "services": {
+    "next_scene": {
+      "name": "Nächste Szene",
+      "description": "Aktiviert die nächste Szene in der konfigurierten Liste."
+    },
+    "previous_scene": {
+      "name": "Vorherige Szene",
+      "description": "Aktiviert die vorherige Szene in der konfigurierten Liste."
+    }
+  }
+}
