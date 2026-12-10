@@ -123,15 +123,11 @@ class SceneToggleConfigFlow(ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Get the options flow for this handler."""
-        return SceneToggleOptionsFlow(config_entry)
+        return SceneToggleOptionsFlow()
 
 
 class SceneToggleOptionsFlow(OptionsFlow):
     """Handle options flow for Scene Toggle."""
-
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        """Initialize options flow."""
-        self.config_entry = config_entry
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -160,8 +156,9 @@ class SceneToggleOptionsFlow(OptionsFlow):
                 )
 
         # Get current values
-        current_scenes = self.config_entry.data.get(CONF_SCENES, [])
-        current_wrap = self.config_entry.data.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
+        config = {**self.config_entry.data, **self.config_entry.options}
+        current_scenes = config.get(CONF_SCENES, [])
+        current_wrap = config.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
 
         return self.async_show_form(
             step_id="init",
