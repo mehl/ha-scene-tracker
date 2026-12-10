@@ -1,0 +1,20 @@
+next_scene:
+  name: Next scene
+  description: Activate the next scene in a configured rotation.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Limit the action to this entry. If omitted, all entries are affected.
+      required: false
+      selector:
+        text:
+previous_scene:
+  name: Previous scene
+  description: Activate the previous scene in a configured rotation.
+  fields:
+    entry_id:
+      name: Config entry ID
+      description: Limit the action to this entry. If omitted, all entries are affected.
+      required: false
+      selector:
+        text:

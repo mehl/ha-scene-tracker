@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_RGB_COLOR, DOMAIN as LIGHT_DOMAIN
+from homeassistant.components.switch import DOMAIN as SWITCH_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_FRIENDLY_NAME, EVENT_CALL_SERVICE, STATE_OFF, STATE_ON
 from homeassistant.core import Event, HomeAssistant, callback
@@ -62,8 +63,9 @@ class SceneToggleCoordinator:
         self.config_entry = config_entry
 
         # Configuration
-        self.scenes: list[str] = list(config_entry.data.get(CONF_SCENES, []))
-        self.wrap_around: bool = config_entry.data.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
+        config = {**config_entry.data, **config_entry.options}
+        self.scenes: list[str] = list(config.get(CONF_SCENES, []))
+        self.wrap_around: bool = config.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
 
         # Scene data: scene_id -> {light_id -> LightTarget}
         self._scene_targets: dict[str, dict[str, LightTarget]] = {}
@@ -119,7 +121,7 @@ class SceneToggleCoordinator:
         self._load_scene_data()
 
         if not self._tracked_lights:
-            LOGGER.warning("No lights found in configured scenes")
+            LOGGER.warning("No lights or switches found in configured scenes")
             return
 
         # Subscribe to light state changes
@@ -168,7 +170,7 @@ class SceneToggleCoordinator:
             # Extract light targets from scene config
             light_targets: dict[str, LightTarget] = {}
             for entity_id, target in scene_entity.scene_config.states.items():
-                if not entity_id.startswith(f"{LIGHT_DOMAIN}."):
+                if not entity_id.startswith((f"{LIGHT_DOMAIN}.", f"{SWITCH_DOMAIN}.")):
                     continue
 
                 light_target = LightTarget(
@@ -320,11 +322,14 @@ class SceneToggleCoordinator:
             if not state:
                 # Missing entity should not affect distance
                 continue
-            if state.state == "unavailable":
+            if state.state not in (STATE_ON, STATE_OFF):
                 # Unavailable entities should have no effect
                 continue
 
-            light_distance = self._calculate_light_distance(state, target)
+            if light_id.startswith(f"{SWITCH_DOMAIN}."):
+                light_distance = float(state.state != target.state)
+            else:
+                light_distance = self._calculate_light_distance(state, target)
             total_distance += light_distance
             counted_lights += 1
 
