@@ -63,8 +63,9 @@ class SceneToggleCoordinator:
         self.config_entry = config_entry
 
         # Configuration
-        self.scenes: list[str] = list(config_entry.data.get(CONF_SCENES, []))
-        self.wrap_around: bool = config_entry.data.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
+        config = {**config_entry.data, **config_entry.options}
+        self.scenes: list[str] = list(config.get(CONF_SCENES, []))
+        self.wrap_around: bool = config.get(CONF_WRAP_AROUND, DEFAULT_WRAP_AROUND)
 
         # Scene data: scene_id -> {light_id -> LightTarget}
         self._scene_targets: dict[str, dict[str, LightTarget]] = {}
